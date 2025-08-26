@@ -25,22 +25,26 @@ A modern, production-ready Express.js starter template built with TypeScript, fe
 ## 🛠️ Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd express-ts-starter
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
 
 3. **Create environment file**
+
    ```bash
    cp .env.example .env
    ```
-   
+
    Update the `.env` file with your configuration:
+
    ```env
    PORT=5000
    NODE_ENV=development
@@ -49,12 +53,15 @@ A modern, production-ready Express.js starter template built with TypeScript, fe
 ## 🚀 Getting Started
 
 ### Development Mode
+
 ```bash
 npm run dev
 ```
+
 This starts the development server with hot reloading on `http://localhost:5000`
 
 ### Production Build
+
 ```bash
 npm run build
 npm start
@@ -62,14 +69,14 @@ npm start
 
 ### Available Scripts
 
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start development server with hot reloading |
-| `npm run build` | Build the TypeScript code to JavaScript |
-| `npm start` | Start production server |
-| `npm run lint` | Run ESLint to check code quality |
-| `npm run lint:fix` | Auto-fix ESLint issues |
-| `npm run format` | Format code with Prettier |
+| Script             | Description                                 |
+| ------------------ | ------------------------------------------- |
+| `npm run dev`      | Start development server with hot reloading |
+| `npm run build`    | Build the TypeScript code to JavaScript     |
+| `npm start`        | Start production server                     |
+| `npm run lint`     | Run ESLint to check code quality            |
+| `npm run lint:fix` | Auto-fix ESLint issues                      |
+| `npm run format`   | Format code with Prettier                   |
 
 ## 📁 Project Structure
 
@@ -109,11 +116,13 @@ The starter comes with essential middleware pre-configured:
 ## 📋 API Endpoints
 
 ### Base URL
+
 ```
 http://localhost:5000/api
 ```
 
 ### Users
+
 - `GET /api/users` - Get all users
 - `GET /api/users/:id` - Get user by ID
 - `POST /api/users` - Create new user
@@ -123,14 +132,18 @@ http://localhost:5000/api
 ## 🔧 Configuration
 
 ### TypeScript Configuration
+
 The project uses a strict TypeScript configuration in `tsconfig.json`:
+
 - Strict type checking enabled
 - ES2020 target
 - CommonJS modules
 - Source maps for debugging
 
 ### ESLint Configuration
+
 Code quality rules are defined in `eslint.config.js`:
+
 - TypeScript ESLint parser
 - Prettier integration
 - Recommended rules for TypeScript
@@ -154,6 +167,7 @@ NODE_ENV=development
 ## 🚀 Deployment
 
 ### Using PM2 (Recommended)
+
 ```bash
 npm install -g pm2
 npm run build
@@ -161,7 +175,9 @@ pm2 start dist/server.js --name "express-ts-starter"
 ```
 
 ### Using Docker
+
 Create a `Dockerfile`:
+
 ```dockerfile
 FROM node:18-alpine
 WORKDIR /app

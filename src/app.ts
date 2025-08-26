@@ -3,70 +3,81 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { getCorsConfig, getLoggingConfig, isProduction } from './config';
-import routes from './routes';
+
+import { logger } from './config/logger';
+import {
+  globalErrorHandler,
+  notFoundHandler,
+  rateLimitLogger,
+  requestId,
+  requestLogger,
+  responseLogger,
+  securityLogger,
+} from './middlewares';
+import routes from './routes'; // Fix import name
+
+// Custom extended request interface
+interface ExtendedRequest extends express.Request {
+  requestId: string;
+  startTime: number;
+}
 
 const app = express();
 
-// Security middleware
+// Basic security middleware
 app.use(helmet());
+
+// CORS configuration
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN || '*',
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-ID'],
+    credentials: true,
+  })
+);
+
+// Request parsing middleware
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Compression middleware
 app.use(compression());
 
-// CORS middleware with configuration
-app.use(cors(getCorsConfig()));
+// HTTP request logger (Morgan) - for basic access logs
+app.use(morgan('combined'));
 
-// Body parsing middleware
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-
-// Logging middleware with configuration
-const loggingConfig = getLoggingConfig();
-app.use(morgan(loggingConfig.format, { skip: loggingConfig.skip }));
+// Custom logging and security middleware
+app.use(requestId); // Generate unique request ID
+app.use(requestLogger); // Log incoming requests
+app.use(responseLogger); // Log outgoing responses
+app.use(securityLogger); // Security monitoring
+app.use(rateLimitLogger); // Rate limiting logs
 
 // Health check endpoint
-app.get('/health', (req, res) => {
+app.get('/health', (req: express.Request, res: express.Response) => {
+  // Type assertion for requestId property
+  const extendedReq = req as ExtendedRequest;
+
+  logger.info('Health check accessed', { requestId: extendedReq.requestId });
+
   res.status(200).json({
-    status: 'ok',
+    status: 'OK',
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV,
+    requestId: extendedReq.requestId,
     uptime: process.uptime(),
+    memory: process.memoryUsage(),
+    environment: process.env.NODE_ENV || 'development',
   });
 });
 
-// API Routes
-app.use('/api', routes);
+// API routes
+app.use('/api', routes); // Fix route usage
 
-// 404 handler
-app.use('*', (req, res) => {
-  res.status(404).json({
-    error: 'Not Found',
-    message: `Route ${req.originalUrl} not found`,
-    timestamp: new Date().toISOString(),
-  });
-});
+// 404 handler (must be after all routes)
+app.use(notFoundHandler);
 
-// Global error handler
-app.use(
-  (
-    err: Error & { status?: number; name?: string },
-    _req: express.Request,
-    res: express.Response,
-    // eslint-disable-next-line no-unused-vars
-    _next: express.NextFunction
-  ) => {
-    console.error('Error:', err);
-
-    const isDev = !isProduction();
-
-    res.status(err.status || 500).json({
-      error: err.name || 'Internal Server Error',
-      message: err.message || 'Something went wrong',
-      ...(isDev && { stack: err.stack }),
-      timestamp: new Date().toISOString(),
-    });
-  }
-);
+// Global error handler (must be last)
+app.use(globalErrorHandler);
 
 export default app;

@@ -22,21 +22,26 @@ cp .env.example .env
 ### Required Variables by Environment
 
 **Development:**
+
 - No required variables (defaults provided)
 
 **Production:**
+
 - `JWT_SECRET` - Must be at least 32 characters long
 
 **Testing:**
+
 - No required variables (uses test-specific defaults)
 
 ## 📋 Available Environment Variables
 
 ### Server Configuration
+
 - `NODE_ENV` - Application environment (development/production/testing)
 - `PORT` - Server port (default: 3000)
 
 ### Database Configuration
+
 - `DATABASE_URL` - Complete database connection string (optional)
 - `DATABASE_HOST` - Database host (default: localhost)
 - `DATABASE_PORT` - Database port (default: 5432)
@@ -45,30 +50,37 @@ cp .env.example .env
 - `DATABASE_PASSWORD` - Database password (default: empty)
 
 ### JWT Configuration
+
 - `JWT_SECRET` - Secret key for JWT tokens (required in production)
 - `JWT_EXPIRES_IN` - Token expiration time (default: 24h)
 
 ### CORS Configuration
+
 - `ALLOWED_ORIGINS` - Comma-separated list of allowed origins
 
 ### Logging Configuration
+
 - `LOG_LEVEL` - Log level (error/warn/info/debug, default: info)
 - `LOG_FORMAT` - Morgan log format (combined/common/dev/short/tiny, default: dev)
 
 ### Rate Limiting
+
 - `RATE_LIMIT_WINDOW_MS` - Time window in milliseconds (default: 900000)
 - `RATE_LIMIT_MAX_REQUESTS` - Max requests per window (default: 100)
 
 ### Security
+
 - `BCRYPT_ROUNDS` - BCrypt hashing rounds (default: 12)
 
 ### Redis Configuration
+
 - `REDIS_URL` - Complete Redis connection string (optional)
 - `REDIS_HOST` - Redis host (default: localhost)
 - `REDIS_PORT` - Redis port (default: 6379)
 - `REDIS_PASSWORD` - Redis password (optional)
 
 ### Email Configuration
+
 - `EMAIL_SERVICE` - Email service provider
 - `EMAIL_HOST` - SMTP host
 - `EMAIL_PORT` - SMTP port
@@ -77,10 +89,12 @@ cp .env.example .env
 - `EMAIL_FROM` - Default sender email
 
 ### File Upload
+
 - `MAX_FILE_SIZE` - Maximum file size in bytes (default: 5MB)
 - `UPLOAD_DIR` - Upload directory (default: ./uploads)
 
 ### API Configuration
+
 - `API_VERSION` - API version (default: v1)
 - `API_PREFIX` - API prefix (default: /api)
 
@@ -105,7 +119,7 @@ import {
   getServerUrl,
   getApiBaseUrl,
   getCorsConfig,
-  getRateLimitConfig
+  getRateLimitConfig,
 } from './config';
 
 // Environment checks
@@ -160,6 +174,7 @@ The system automatically loads different configurations based on `NODE_ENV`:
 ## ✅ Validation
 
 Environment variables are validated using Zod schemas with:
+
 - Type checking and transformation
 - Custom validation rules
 - Helpful error messages
